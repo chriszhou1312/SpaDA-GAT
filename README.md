@@ -1,6 +1,6 @@
 # GAT-GAN
 
-![](overview_gatgan.jpg)
+![](overview_spadagat.jpg)
 
 ## Overview
 GAT‑GAN is designed for spatial domain identification, batch effect correction and denoising multi‑modal spatial omics data.
