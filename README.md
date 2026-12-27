@@ -1,4 +1,4 @@
-# GAT-GAN
+# SpaDA-GAT
 
 ![](overview_spadagat.jpg)
 
