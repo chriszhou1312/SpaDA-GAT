@@ -1,6 +1,6 @@
 # Tutorial 3: Spatial domain identification on human breast cancer
 
-This tutorial applies GAT-GAN to a 10X Visium section of human breast cancer.
+This tutorial applies SpaDA-GAT to a 10X Visium section of human breast cancer.
 ## Dataset
 
 The section comes from the CytAssist FFPE human breast cancer Visium dataset from 10X Genomics (Janesick et al., *Nature Communications*, 2023).  The processed data can be downloaded from [Google Drive](https://drive.google.com/drive/folders/1kwGuhtT0zOJO3EZbxpQgDoSF6dsZmXl2). The raw Space Ranger output is also available from the 10X data portal:
@@ -35,7 +35,7 @@ import scanpy as sc
 import matplotlib.pyplot as plt
 import tensorflow as tf
 from sklearn.metrics.cluster import adjusted_rand_score
-import GATGAN
+import SpaDAGAT
 
 tf.compat.v1.disable_eager_execution()
 np.random.seed(2024)
@@ -75,22 +75,22 @@ os.makedirs(spatial_dir, exist_ok=True)
 os.makedirs(paga_dir, exist_ok=True)
 ```
 
-## Train GAT-GAN
+## Train SpaDA-GAT
 
-Build a KNN spatial network, train GAT-GAN, and cluster the spots with mclust.
+Build a KNN spatial network, train SpaDA-GAT, and cluster the spots with mclust.
 
 ```python
 n_clusters = 20
 
-GATGAN.Cal_Spatial_Net(adata, k_cutoff=6, model="KNN")
+SpaDAGAT.Cal_Spatial_Net(adata, k_cutoff=6, model="KNN")
 
-trained_adata = GATGAN.train_GATGAN(
+trained_adata = SpaDAGAT.train_SpaDAGAT(
     adata, is_gpca=False, alpha=0, hidden_dims=[512, 30],
     hidden_dims_dis=[512], n_clusters=n_clusters,
     cy_num=50, gloss_weight=500, dis_num=4)
 
-clustered_adata = GATGAN.mclust_R(
-    trained_adata, used_obsm="GATGAN", num_cluster=n_clusters)
+clustered_adata = SpaDAGAT.mclust_R(
+    trained_adata, used_obsm="SpaDAGAT", num_cluster=n_clusters)
 ```
 
 ## Evaluate the clustering
@@ -108,17 +108,17 @@ print(f"Adjusted Rand Index (ARI) for {section_id}: {ARI:.4f}")
 Compute UMAP and save it together with spatial plots of the predicted and manual labels.
 
 ```python
-sc.pp.neighbors(clustered_adata, use_rep="GATGAN")
+sc.pp.neighbors(clustered_adata, use_rep="SpaDAGAT")
 sc.tl.umap(clustered_adata)
 
 plt.rcParams["figure.figsize"] = (3, 3)
 sc.pl.umap(clustered_adata, color=["mclust", "Ground Truth"],
-           title=[f"GAT-GAN (ARI={ARI:.4f})", "Ground Truth"], show=False)
+           title=[f"SpaDA-GAT (ARI={ARI:.4f})", "Ground Truth"], show=False)
 plt.savefig(os.path.join(umap_dir, f"{section_id}.png"), bbox_inches="tight", dpi=300)
 plt.close()
 
 for color in ["mclust", "Ground Truth"]:
-    GATGAN.plot_map(
+    SpaDAGAT.plot_map(
         adata=clustered_adata,
         save_path=spatial_dir,
         data_name=section_id,
@@ -138,7 +138,7 @@ used_adata = clustered_adata[pd.notna(clustered_adata.obs["Ground Truth"]), :]
 sc.tl.paga(used_adata, groups="Ground Truth")
 plt.rcParams["figure.figsize"] = (4, 3)
 sc.pl.paga_compare(used_adata, legend_fontsize=10, frameon=False, size=20,
-                   title=f"{section_id}_GAT-GAN", legend_fontoutline=2, show=False)
+                   title=f"{section_id}_SpaDA-GAT", legend_fontoutline=2, show=False)
 plt.savefig(os.path.join(paga_dir, f"{section_id}.png"), bbox_inches="tight", dpi=300)
 plt.close()
 
