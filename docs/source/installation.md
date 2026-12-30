@@ -7,11 +7,11 @@ SpaDA-GAT uses Python 3.10, TensorFlow 2.10, Scanpy and an R dependency for mclu
 Create and activate the environment:
 
 ```bash
-conda create -n gatgan python=3.10
-conda activate gatgan
+conda create -n spadagat python=3.10
+conda activate spadagat
 ```
 
-GATGAN/GATGAN.py calls the R package mclust through rpy2. Install R and mclust:
+SpaDA-GAT/spadagat.py calls the R package mclust through rpy2. Install R and mclust:
 
 ```bash
 conda install -c conda-forge r-base=4.3.1 r-mclust
@@ -27,15 +27,15 @@ On Windows, use set R_HOME=C:\path\to\R instead.
 
 ## Installation
 
-Download the GAT-GAN code from [GitHub](https://github.com/chriszhou1312/GAT-GAN) and install the Python dependencies from the requirements.txt file in the repository root:
+Download the SpaDA-GAT code from [GitHub](https://github.com/chriszhou1312/SpaDA-GAT) and install the Python dependencies from the requirements.txt file in the repository root:
 
 ```bash
-git clone https://github.com/chriszhou1312/GAT-GAN.git
-cd GAT-GAN
+git clone https://github.com/chriszhou1312/SpaDA-GAT.git
+cd SpaDA-GAT
 pip install -r requirements.txt
 ```
 
-GAT-GAN imports tensorflow.compat.v1 and uses graph-mode placeholders and sessions. Disable eager execution before importing GAT-GAN in your analysis script:
+SpaDA-GAT imports tensorflow.compat.v1 and uses graph-mode placeholders and sessions. Disable eager execution before importing SpaDA-GAT in your analysis script:
 
 ```python
 import tensorflow.compat.v1 as tf
