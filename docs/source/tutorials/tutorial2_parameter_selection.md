@@ -6,7 +6,7 @@ The processed DLPFC data can be downloaded from [Google Drive](https://drive.goo
 
 ## Search strategy
 
-The search evaluates every candidate parameter set on every section: five sets times twelve sections gives sixty training rounds. For each round the same workflow as in Tutorial 1 is run: read and preprocess the section, build the spatial network, train GAT-GAN, cluster with mclust, and three metrics are recorded:
+The search evaluates every candidate parameter set on every section: five sets times twelve sections gives sixty training rounds. For each round the same workflow as in Tutorial 1 is run: read and preprocess the section, build the spatial network, train SpaDA-GAT, cluster with mclust, and three metrics are recorded:
 
 - **ARI** (Adjusted Rand Index): agreement with the manual layer annotation.
 - **SC** (Silhouette score): how well separated the clusters are in the embedding.
@@ -34,7 +34,7 @@ SECTION_IDS = [
 ]
 ```
 
-Set the R environment before importing GAT-GAN, and create an output directory for the result files. Adjust the R paths to your own installation.
+Set the R environment before importing SpaDAGAT, and create an output directory for the result files. Adjust the R paths to your own installation.
 
 ```python
 import os
@@ -47,7 +47,7 @@ import numpy as np
 import pandas as pd
 import scanpy as sc
 import tensorflow as tf
-import GATGAN
+import SpaDAGAT
 from sklearn.metrics.cluster import adjusted_rand_score
 from sklearn.metrics import silhouette_score, calinski_harabasz_score
 
@@ -57,7 +57,7 @@ np.random.seed(2024)
 os.environ["R_HOME"] = "/path/to/R-4.3.1"              # e.g. D:\R\R-4.3.1 on Windows
 os.environ["R_USER"] = "/path/to/site-packages/rpy2"   # e.g. D:\anaconda\Lib\site-packages\rpy2
 
-base_dir = os.path.join(".", "results", "DLPFC", "GAT-GAN", "grid_search")
+base_dir = os.path.join(".", "results", "DLPFC", "SpaDA-GAT", "grid_search")
 os.makedirs(base_dir, exist_ok=True)
 RESULT_CSV = os.path.join(base_dir, "summary_all.csv")
 COLS = ["param_set", "section_id", "ARI", "SC", "CH"]
@@ -69,7 +69,7 @@ def save_progress(rows, path):
 
 ## Run the grid search
 
-For every parameter-set/section combination, the code trains GAT-GAN, clusters the spots with mclust, and records SC, CH in summary_all.csv. The table is saved after each round, so an interrupted search can be resumed.
+For every parameter-set/section combination, the code trains SpaDA-GAT, clusters the spots with mclust, and records SC, CH in summary_all.csv. The table is saved after each round, so an interrupted search can be resumed.
 
 ```python
 if os.path.exists(RESULT_CSV):
@@ -117,21 +117,21 @@ for param_name, params in PARAM_SETS:
             ann.columns = ["Ground Truth"]
             adata.obs["Ground Truth"] = ann.loc[adata.obs_names, "Ground Truth"]
 
-            GATGAN.Cal_Spatial_Net(adata, rad_cutoff=150)
+            SpaDAGAT.Cal_Spatial_Net(adata, rad_cutoff=150)
             n_clusters = 5 if section_id in ["151669", "151670", "151671", "151672"] else 7
 
             graph = tf.Graph()
             with graph.as_default():
                 with tf.compat.v1.Session(graph=graph):
-                    trained_adata = GATGAN.train_GATGAN(
+                    trained_adata = SpaDAGAT.train_SpaDAGAT(
                         adata, alpha=0, hidden_dims=[dim2, dim1, 30],
                         hidden_dims_dis=[dim1, dim2], n_clusters=n_clusters,
                         cy_num=cy_num, gloss_weight=gloss_weight)
 
-                    clustered_adata = GATGAN.mclust_R(
-                        trained_adata, used_obsm="GATGAN", num_cluster=n_clusters)
+                    clustered_adata = SpaDAGAT.mclust_R(
+                        trained_adata, used_obsm="SpaDAGAT", num_cluster=n_clusters)
 
-                    features = clustered_adata.obsm["GATGAN"]
+                    features = clustered_adata.obsm["SpaDAGAT"]
                     labels = clustered_adata.obs["mclust"].astype(int).values
                     sil_score = silhouette_score(features, labels)
                     ch_score = calinski_harabasz_score(features, labels)
@@ -194,7 +194,7 @@ if not final_df.empty:
 
 ## Output files
 
-The search writes three CSV files under results/DLPFC/GAT-GAN/grid_search/:
+The search writes three CSV files under results/DLPFC/SpaDA-GAT/grid_search/:
 
 | File                          | Content                                                                                                                    |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
@@ -218,4 +218,4 @@ param_mapping = {
 }
 ```
 
-Each value in param_mapping is a dictionary such as dict(dim1=60, dim2=470, cy_num=70, gloss_weight=10), ready to pass to train_GATGAN. If a section appears more than once because of a tie, keep any one of the tied rows. The number of clusters is still five for 151669, 151670, 151671 and 151672, and seven for the remaining sections.
+Each value in param_mapping is a dictionary such as dict(dim1=60, dim2=470, cy_num=70, gloss_weight=10), ready to pass to train_SpaDAGAT. If a section appears more than once because of a tie, keep any one of the tied rows. The number of clusters is still five for 151669, 151670, 151671 and 151672, and seven for the remaining sections.
