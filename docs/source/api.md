@@ -1,17 +1,17 @@
 # API reference
 
 ```{eval-rst}
-.. automodule:: GATGAN.Train_GATGAN
+.. automodule:: SpaDA-GAT.Train_spadagat
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: GATGAN.GATGAN
+.. automodule:: SpaDA-GAT.spadagat
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: GATGAN.utils
+.. automodule:: SpaDA-GAT.utils
    :members:
    :undoc-members:
    :show-inheritance:
