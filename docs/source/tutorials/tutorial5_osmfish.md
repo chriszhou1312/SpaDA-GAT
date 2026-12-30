@@ -1,6 +1,6 @@
 # Tutorial 5: Spatial domain identification on osmFISH
 
-This tutorial applies GAT-GAN to the osmFISH mouse somatosensory cortex dataset.
+This tutorial applies SpaDA-GAT to the osmFISH mouse somatosensory cortex dataset.
 
 ## Dataset
 
@@ -20,7 +20,7 @@ import tensorflow as tf
 tf.compat.v1.disable_eager_execution()
 
 import scanpy as sc
-import GATGAN
+import SpaDAGAT
 
 
 def main(args):
@@ -60,15 +60,15 @@ Select highly variable genes, then normalize and log-transform the counts.
     sc.pp.log1p(adata)
 ```
 
-## Train GAT-GAN
+## Train SpaDA-GAT
 
-Build the spatial neighbor graph, train GAT-GAN, and cluster the spots with mclust.
+Build the spatial neighbor graph, train SpaDAGAT, and cluster the spots with mclust.
 
 ```python
-    GATGAN.Cal_Spatial_Net(adata, rad_cutoff=args.rad_cutoff)
-    GATGAN.Stats_Spatial_Net(adata)
+    SpaDAGAT.Cal_Spatial_Net(adata, rad_cutoff=args.rad_cutoff)
+    SpaDAGAT.Stats_Spatial_Net(adata)
 
-    adata = GATGAN.train_GATGAN(
+    adata = SpaDAGAT.train_SpaDAGAT(
         adata,
         is_gpca=args.is_gpca,
         alpha=args.alpha,
@@ -78,7 +78,7 @@ Build the spatial neighbor graph, train GAT-GAN, and cluster the spots with mclu
         cy_num=args.cy_num,
         gloss_weight=args.gloss_weight)
 
-    adata = GATGAN.mclust_R(adata, used_obsm="GATGAN", num_cluster=args.n_clusters)
+    adata = SpaDAGAT.mclust_R(adata, used_obsm="SpaDAGAT", num_cluster=args.n_clusters)
 ```
 
 ## Evaluate the clustering
@@ -103,29 +103,29 @@ Compute ARI against the Region labels.
 Save spatial maps of the manual annotation and the predicted domains.
 
 ```python
-    if gt_label in adata.obs.columns:
-        GATGAN.plot_map(
-            adata=adata,
-            save_path=output_dir,
-            data_name=f"{gt_label}_GroundTruth",
-            ARI=None,
-            color=gt_label,
-            size=args.point_size,
-            legend_loc="on data",
-            legend_fontsize="xx-small",
-            dpi=300)
-
-    if "mclust" in adata.obs.columns and ARI is not None:
-        GATGAN.plot_map(
-            adata=adata,
-            save_path=output_dir,
-            data_name="GAT-GAN_mclust",
-            ARI=ARI,
-            color="mclust",
-            size=args.point_size,
-            legend_loc="on data",
-            legend_fontsize="xx-small",
-            dpi=300)
+    plt.rcParams["figure.figsize"] = (5, 3)
+    plots = [
+        (gt_label, "Ground Truth", f"{gt_label}_GroundTruth.png"),
+        ("mclust", f"SpaDA-GAT (ARI={ARI:.3f})", "SpaDA-GAT_mclust.png"),
+    ]
+    for color, title, filename in plots:
+        sc.pl.embedding(adata, basis="spatial", color=color, s=args.point_size,
+                        legend_loc=None, show=False)
+        ax = plt.gca()
+        ax.set_title(title, fontsize=18)
+        for spine in ax.spines.values():
+            spine.set_visible(False)
+        ax.set_xlabel("")
+        ax.set_ylabel("")
+        ax.set_xticks([])
+        ax.set_yticks([])
+        handles, labels = ax.get_legend_handles_labels()
+        ax.legend(handles, labels, bbox_to_anchor=(0.5, -0.02), loc="upper center",
+                  ncol=min(len(labels), 4), frameon=False, fontsize=14)
+        plt.tight_layout()
+        plt.subplots_adjust(bottom=0.1)
+        plt.savefig(os.path.join(output_dir, filename), dpi=300, bbox_inches="tight")
+        plt.close()
 
     print("Processing complete. Output directory:", output_dir)
 ```
@@ -136,11 +136,11 @@ The arguments and their default values are defined below.
 
 ```python
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Run GAT-GAN on osmFISH data")
+    parser = argparse.ArgumentParser(description="Run SpaDA-GAT on osmFISH data")
     parser.add_argument("--input_file", type=str,
                         default=os.path.join("Data", "osmFISH_cortex.h5ad"))
     parser.add_argument("--output_dir", type=str,
-                        default=os.path.join("Results", "osmFISH", "GATGAN"))
+                        default=os.path.join("Results", "osmFISH", "SpaDAGAT"))
     parser.add_argument("--n_clusters", type=int, default=11)
     parser.add_argument("--n_top_genes", type=int, default=3000)
     parser.add_argument("--rad_cutoff", type=float, default=500.0)
