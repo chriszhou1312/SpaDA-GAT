@@ -3,9 +3,9 @@ import sys
 
 sys.path.insert(0, os.path.abspath("../.."))
 
-project = "GAT-GAN"
-copyright = "2026, GAT-GAN developers"
-author = "GAT-GAN developers"
+project = "SpaDA-GAT"
+copyright = "2026, SpaDA-GAT developers"
+author = "SpaDA-GAT developers"
 release = "1.0"
 
 extensions = [
