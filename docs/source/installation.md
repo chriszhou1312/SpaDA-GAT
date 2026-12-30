@@ -11,13 +11,13 @@ conda create -n spadagat python=3.10
 conda activate spadagat
 ```
 
-SpaDA-GAT/spadagat.py calls the R package mclust through rpy2. Install R and mclust:
+SpaDA-GAT/SpaDAGAT.py calls the R package mclust through rpy2. Install R and mclust:
 
 ```bash
 conda install -c conda-forge r-base=4.3.1 r-mclust
 ```
 
-If rpy2 cannot find R, set R_HOME before importing GAT-GAN, for example:
+If rpy2 cannot find R, set R_HOME before importing SpaDA-GAT, for example:
 
 ```bash
 export R_HOME=/path/to/lib/R
