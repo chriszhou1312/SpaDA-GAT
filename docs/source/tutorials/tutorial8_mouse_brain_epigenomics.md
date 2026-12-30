@@ -1,6 +1,6 @@
 # Tutorial 8: Spatial domain identification on mouse brain epigenomics
 
-This tutorial applies GAT-GAN to a mouse brain epigenomics section. LSI embeddings are used as the input features.
+This tutorial applies SpaDA-GAT to a mouse brain epigenomics section. LSI embeddings are used as the input features.
 
 ## Dataset
 
@@ -29,7 +29,7 @@ from esda.geary import Geary
 from libpysal.weights import KNN
 import matplotlib.pyplot as plt
 
-import GATGAN
+import SpaDAGAT
 
 np.random.seed(2024)
 
@@ -76,18 +76,18 @@ range_vals[range_vals == 0] = 1.0
 adata_lsi.X = (X_scaled - min_vals) / range_vals * 10.0
 ```
 
-## Train GAT-GAN
+## Train SpaDA-GAT
 
-Build a KNN spatial graph, train GAT-GAN, cluster the spots with mclust, and save the clustered AnnData.
+Build a KNN spatial graph, train SpaDAGAT, cluster the spots with mclust, and save the clustered AnnData.
 
 ```python
 n_clusters = 14
-output_dir = "results/mb/GAT-GAN/downstream"
+output_dir = "results/mb/SpaDA-GAT/downstream"
 os.makedirs(output_dir, exist_ok=True)
 
-GATGAN.Cal_Spatial_Net(adata_lsi, k_cutoff=6, model="KNN")
+SpaDAGAT.Cal_Spatial_Net(adata_lsi, k_cutoff=6, model="KNN")
 
-trained_adata = GATGAN.train_GATGAN(
+trained_adata = GATGAN.train_SpaDAGAT(
     adata_lsi,
     is_gpca=False,
     alpha=0,
@@ -98,13 +98,13 @@ trained_adata = GATGAN.train_GATGAN(
     gloss_weight=10
 )
 
-clustered_adata = GATGAN.mclust_R(
+clustered_adata = SpaDAGAT.mclust_R(
     trained_adata,
-    used_obsm="GATGAN",
+    used_obsm="SpaDAGAT",
     num_cluster=n_clusters
 )
 
-clustered_adata.write_h5ad("results/mb/GAT-GAN/downstream/clustered_adata.h5ad")
+clustered_adata.write_h5ad("results/mb/SpaDA-GAT/downstream/clustered_adata.h5ad")
 ```
 
 ## Evaluate the results
@@ -112,7 +112,7 @@ clustered_adata.write_h5ad("results/mb/GAT-GAN/downstream/clustered_adata.h5ad")
 Compute the internal clustering metrics and the spatial autocorrelation metrics for the embeddings and cluster labels.
 
 ```python
-embeddings = clustered_adata.obsm["GATGAN"]
+embeddings = clustered_adata.obsm["SpaDAGAT"]
 labels = clustered_adata.obs["mclust"].astype("category").cat.codes
 
 SC = silhouette_score(embeddings, labels)
@@ -150,7 +150,7 @@ sc.pl.embedding(
     clustered_adata,
     basis="spatial",
     color=["mclust"],
-    title=["GAT-GAN"],
+    title=["SpaDA-GAT"],
     show=False,
     frameon=False
 )
