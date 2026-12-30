@@ -1,6 +1,6 @@
 # Tutorial 9: Spatial domain identification on mouse spleen
 
-This tutorial applies GAT-GAN to a mouse spleen section. The label column Compartment is used to compute the Adjusted Rand Index (ARI).
+This tutorial applies SpaDA-GAT to a mouse spleen section. The label column Compartment is used to compute the Adjusted Rand Index (ARI).
 
 ## Dataset
 
@@ -25,14 +25,14 @@ from sklearn.metrics import adjusted_rand_score
 from sklearn.preprocessing import LabelEncoder, MinMaxScaler
 import matplotlib.pyplot as plt
 
-import GATGAN
+import SpaDAGAT
 
 np.random.seed(2024)
 
 os.environ["R_HOME"] = r"D:\R\R-4.3.1"
 os.environ["R_USER"] = r"D:\anaconda\Lib\site-packages\rpy2"
 
-spatial_dir = os.path.join(".", "results", "ms1", "GAT-GAN")
+spatial_dir = os.path.join(".", "results", "ms1", "SpaDA-GAT")
 os.makedirs(spatial_dir, exist_ok=True)
 
 adata = sc.read_h5ad("Data/ms/mouse_spleen_dataset1.h5ad")
@@ -59,16 +59,16 @@ scaler = MinMaxScaler(feature_range=(0, 10))
 adata.X = scaler.fit_transform(X_dense).copy()
 ```
 
-## Train GAT-GAN
+## Train SpaDA-GAT
 
-Build a KNN spatial graph, train GAT-GAN, and cluster the spots with mclust.
+Build a KNN spatial graph, train SpaDAGAT, and cluster the spots with mclust.
 
 ```python
 n_clusters = 4
 
-GATGAN.Cal_Spatial_Net(adata, k_cutoff=50, model="KNN")
+SpaDAGAT.Cal_Spatial_Net(adata, k_cutoff=50, model="KNN")
 
-trained_adata = GATGAN.train_GATGAN(
+trained_adata = SpaDAGAT.train_SpaDAGAT(
     adata,
     is_gpca=False,
     alpha=0,
@@ -82,9 +82,9 @@ trained_adata = GATGAN.train_GATGAN(
     n_epochs_2=250
 )
 
-clustered_adata = GATGAN.mclust_R(
+clustered_adata = SpaDAGAT.mclust_R(
     trained_adata,
-    used_obsm="GATGAN",
+    used_obsm="SpaDAGAT",
     num_cluster=n_clusters
 )
 ```
@@ -94,7 +94,7 @@ clustered_adata = GATGAN.mclust_R(
 Compute the Adjusted Rand Index against the ground-truth labels, then save the clustered AnnData.
 
 ```python
-embeddings = clustered_adata.obsm["GATGAN"]
+embeddings = clustered_adata.obsm["SpaDAGAT"]
 cluster_labels = clustered_adata.obs["mclust"].astype("category").cat.codes
 
 ari = adjusted_rand_score(true_labels, cluster_labels)
@@ -115,7 +115,7 @@ sc.pl.embedding(
     clustered_adata,
     basis="spatial",
     color=["mclust", "Ground Truth"],
-    title=[f"GAT-GAN (ARI={ari:.2f})", "Ground Truth"],
+    title=[f"SpaDA-GAT (ARI={ari:.2f})", "Ground Truth"],
     show=False,
     frameon=False
 )
