@@ -1,6 +1,6 @@
 # Tutorial 1: Spatial domain identification on 10X Visium
 
-This tutorial shows how to use GAT-GAN to identify spatial domains on the human dorsolateral prefrontal cortex (DLPFC) Visium dataset. We use section 151673 as a worked example: load the data, train GAT-GAN, cluster the spots with mclust, and evaluate the result against the manual layer annotation with the Adjusted Rand Index (ARI).
+This tutorial shows how to use SpaDA-GAT to identify spatial domains on the human dorsolateral prefrontal cortex (DLPFC) Visium dataset. We use section 151673 as a worked example: load the data, train SpaDA-GAT, cluster the spots with mclust, and evaluate the result against the manual layer annotation with the Adjusted Rand Index (ARI).
 
 ## Dataset
 
@@ -18,7 +18,7 @@ Data/
 
 ## Load and preprocess the data
 
-Set the R environment before importing GAT-GAN, because mclust is called through rpy2. Adjust the R paths to your own installation.
+Set the R environment before importing SpaDAGAT, because mclust is called through rpy2. Adjust the R paths to your own installation.
 
 ```python
 import os
@@ -38,7 +38,7 @@ np.random.seed(2024)
 os.environ["R_HOME"] = "/path/to/R-4.3.1"              # e.g. D:\R\R-4.3.1 on Windows
 os.environ["R_USER"] = "/path/to/site-packages/rpy2"   # e.g. D:\anaconda\Lib\site-packages\rpy2
 
-import GATGAN
+import SpaDAGAT
 ```
 
 Set the section to analyze with its hyperparameters, and create the directories where the figures will be saved.
@@ -47,7 +47,7 @@ Set the section to analyze with its hyperparameters, and create the directories 
 section_id = "151673"
 dim1, dim2, cy_num, gloss_weight = 60, 470, 70, 10
 
-base_dir = os.path.join(".", "results", "DLPFC", "GAT-GAN", "test_visualization")
+base_dir = os.path.join(".", "results", "DLPFC", "SpaDA-GAT", "test_visualization")
 umap_dir = os.path.join(base_dir, "UMAP")
 spatial_dir = os.path.join(base_dir, "spatial")
 paga_dir = os.path.join(base_dir, "PAGA")
@@ -79,16 +79,16 @@ ann.columns = ["Ground Truth"]
 adata.obs["Ground Truth"] = ann.loc[adata.obs_names, "Ground Truth"]
 ```
 
-## Train GAT-GAN
+## Train SpaDA-GAT
 
-Build the spatial neighbor graph, then train GAT-GAN. Each DLPFC section uses its own hyperparameters; for 151673 we use dim1=60, dim2=470, cy_num=70 and gloss_weight=10, with seven clusters for the six cortical layers plus white matter. See [Hyperparameters for other sections](#hyperparameters-for-other-sections) for the full parameter table.
+Build the spatial neighbor graph, then train SpaDA-GAT. Each DLPFC section uses its own hyperparameters; for 151673 we use dim1=60, dim2=470, cy_num=70 and gloss_weight=10, with seven clusters for the six cortical layers plus white matter. See [Hyperparameters for other sections](#hyperparameters-for-other-sections) for the full parameter table.
 
 ```python
 n_clusters = 7
 
-GATGAN.Cal_Spatial_Net(adata, rad_cutoff=150)
+SpaDAGAT.Cal_Spatial_Net(adata, rad_cutoff=150)
 
-trained_adata = GATGAN.train_GATGAN(
+trained_adata = GATGAN.train_SpaDAGAT(
     adata,
     alpha=0,
     hidden_dims=[dim2, dim1, 30],    # [470, 60, 30]
@@ -107,11 +107,11 @@ mclust_R assigns the final domain labels from the learned embedding. We compare 
 from sklearn.metrics.cluster import adjusted_rand_score
 from sklearn.metrics import silhouette_score, calinski_harabasz_score, davies_bouldin_score
 
-clustered_adata = GATGAN.mclust_R(
-    trained_adata, used_obsm="GATGAN", num_cluster=n_clusters
+clustered_adata = SpaDAGAT.mclust_R(
+    trained_adata, used_obsm="SpaDAGAT", num_cluster=n_clusters
 )
 
-features = clustered_adata.obsm["GATGAN"]
+features = clustered_adata.obsm["SpaDAGAT"]
 labels = clustered_adata.obs["mclust"].astype(int).values
 
 obs_df = clustered_adata.obs.dropna()
@@ -125,12 +125,12 @@ print(f"    Davies-Bouldin Score: {davies_bouldin_score(features, labels):.4f}")
 
 ## Visualize and save the results
 
-Plot the learned domains in UMAP and in tissue space, and compare them with the manual annotation using a PAGA plot. Each figure is saved to the corresponding subdirectory under results/DLPFC/GAT-GAN/test_visualization.
+Plot the learned domains in UMAP and in tissue space, and compare them with the manual annotation using a PAGA plot. Each figure is saved to the corresponding subdirectory under results/DLPFC/SpaDA-GAT/test_visualization.
 
 UMAP:
 
 ```python
-sc.pp.neighbors(clustered_adata, use_rep="GATGAN")
+sc.pp.neighbors(clustered_adata, use_rep="SpaDAGAT")
 sc.tl.umap(clustered_adata)
 
 plt.rcParams["figure.figsize"] = (3, 3)
@@ -160,13 +160,13 @@ Predicted spatial domains:
 
 ```python
 plt.rcParams["figure.figsize"] = (3, 3)
-sc.pl.spatial(clustered_adata, color="mclust", title=f"GAT-GAN (ARI={ARI:.3f})",
+sc.pl.spatial(clustered_adata, color="mclust", title=f"SpaDA-GAT (ARI={ARI:.3f})",
               show=False, legend_loc=None)
 plt.gca().set_xlabel("")
 plt.gca().set_ylabel("")
 plt.gca().set_xticks([])
 plt.gca().set_yticks([])
-plt.savefig(os.path.join(spatial_dir, f"{section_id}_GAT-GAN.png"), bbox_inches="tight", dpi=300)
+plt.savefig(os.path.join(spatial_dir, f"{section_id}_SpaDA-GAT.png"), bbox_inches="tight", dpi=300)
 plt.close()
 ```
 
@@ -178,7 +178,7 @@ sc.tl.paga(used_adata, groups="Ground Truth")
 
 plt.rcParams["figure.figsize"] = (4, 3)
 sc.pl.paga_compare(used_adata, legend_fontsize=10, frameon=False, size=20,
-                   title=f"{section_id}_GAT-GAN", legend_fontoutline=2, show=False)
+                   title=f"{section_id}_SpaDA-GAT", legend_fontoutline=2, show=False)
 plt.savefig(os.path.join(paga_dir, f"{section_id}.png"), bbox_inches="tight", dpi=300)
 plt.close()
 ```
