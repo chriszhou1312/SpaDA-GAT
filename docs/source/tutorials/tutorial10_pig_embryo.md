@@ -1,6 +1,6 @@
 # Tutorial 10: Spatial domain identification on pig embryo
 
-This tutorial applies GAT-GAN to a pig embryo metabolomics section.
+This tutorial applies SpaDA-GAT to a pig embryo metabolomics section.
 
 ## Dataset
 
@@ -26,7 +26,7 @@ from esda.geary import Geary
 from libpysal.weights import KNN
 import matplotlib.pyplot as plt
 
-import GATGAN
+import SpaDAGAT
 
 np.random.seed(2024)
 
@@ -34,7 +34,7 @@ os.environ["R_HOME"] = r"D:\R\R-4.3.1"
 os.environ["R_USER"] = r"D:\anaconda\Lib\site-packages\rpy2"
 
 n_clusters = 8
-output_dir = os.path.join(".", "results", "pig_embryo", "GAT-GAN")
+output_dir = os.path.join(".", "results", "pig_embryo", "SpaDA-GAT")
 os.makedirs(output_dir, exist_ok=True)
 
 adata = sc.read_h5ad("Data/pig_embryo_dataset.h5ad")
@@ -46,14 +46,14 @@ sc.pp.normalize_total(adata, target_sum=1e4)
 sc.pp.log1p(adata)
 ```
 
-## Train GAT-GAN
+## Train SpaDA-GAT
 
-Build a radius-based spatial graph, train GAT-GAN, cluster the spots with mclust, and save the clustered AnnData.
+Build a radius-based spatial graph, train SpaDAGAT, cluster the spots with mclust, and save the clustered AnnData.
 
 ```python
-GATGAN.Cal_Spatial_Net(adata, rad_cutoff=1.5, model="Radius")
+SpaDAGAT.Cal_Spatial_Net(adata, rad_cutoff=1.5, model="Radius")
 
-trained_adata = GATGAN.train_GATGAN(
+trained_adata = SpaDAGAT.train_SpaDAGAT(
     adata,
     is_gpca=False,
     alpha=0,
@@ -66,9 +66,9 @@ trained_adata = GATGAN.train_GATGAN(
     save_reconstrction=True
 )
 
-clustered_adata = GATGAN.mclust_R(
+clustered_adata = SpaDAGAT.mclust_R(
     trained_adata,
-    used_obsm="GATGAN",
+    used_obsm="SpaDAGAT",
     num_cluster=n_clusters
 )
 
@@ -81,7 +81,7 @@ clustered_adata.write_h5ad(save_path)
 Compute the internal clustering metrics and the spatial autocorrelation metrics for the embeddings and cluster labels.
 
 ```python
-embeddings = clustered_adata.obsm["GATGAN"]
+embeddings = clustered_adata.obsm["SpaDAGAT"]
 labels = clustered_adata.obs["mclust"].astype("category").cat.codes
 
 SC = silhouette_score(embeddings, labels)
@@ -120,7 +120,7 @@ sc.pl.embedding(
     clustered_adata,
     basis="spatial",
     color=["mclust"],
-    title=[f"GAT-GAN"],
+    title=[f"SpaDA-GAT"],
     show=False,
     frameon=False
 )
