@@ -1,6 +1,6 @@
 # Tutorial 11: Batch effect evaluation on DLPFC sections
 
-This tutorial applies GAT-GAN and Harmony to four DLPFC sections treated as separate batches. Batch mixing is measured with iLISI and cell-type fidelity with cLISI.
+This tutorial applies SpaDA-GAT and Harmony to four DLPFC sections treated as separate batches. Batch mixing is measured with iLISI and cell-type fidelity with cLISI.
 
 ## Dataset
 
@@ -39,12 +39,12 @@ from tqdm import tqdm
 import tensorflow as tf
 tf.compat.v1.disable_eager_execution()
 
-import GATGAN
+import SpaDAGAT
 
 os.environ["R_HOME"] = r"D:\R\R-4.3.1"
 os.environ["R_USER"] = r"D:\anaconda\Lib\site-packages\rpy2"
 
-save_dir = os.path.join(".", "results", "DLPFC_Batch", "GAT-GAN")
+save_dir = os.path.join(".", "results", "DLPFC_Batch", "SpaDA-GAT")
 os.makedirs(save_dir, exist_ok=True)
 
 section_ids = ["151673", "151674", "151675", "151676"]
@@ -92,28 +92,28 @@ combined_adata.obs = pd.concat([adata.obs for adata in adatas])
 combined_adata.var_names = common_genes
 combined_adata.obsm["spatial"] = np.vstack([adata.obsm["spatial"] for adata in adatas])
 
-GATGAN.Cal_Spatial_Net(combined_adata, rad_cutoff=150)
+SpaDAGAT.Cal_Spatial_Net(combined_adata, rad_cutoff=150)
 
 sc.pp.normalize_total(combined_adata, target_sum=1e4)
 sc.pp.log1p(combined_adata)
 sc.pp.highly_variable_genes(combined_adata, flavor="seurat_v3", n_top_genes=3000)
 ```
 
-## Train GAT-GAN and correct batches with Harmony
+## Train SpaDA-GAT and correct batches with Harmony
 
-Train GAT-GAN to obtain the embeddings, then apply Harmony using the batch column.
+Train SpaDA-GAT to obtain the embeddings, then apply Harmony using the batch column.
 
 ```python
-trained_adata = GATGAN.train_GATGAN(
+trained_adata = SpaDAGAT.train_SpaDAGAT(
     combined_adata,
     alpha=0,
     hidden_dims=[512, 30],
 )
 
 harmony_embeddings = harmonypy.run_harmony(
-    trained_adata.obsm["GATGAN"], combined_adata.obs, "batch"
+    trained_adata.obsm["SpaDAGAT"], combined_adata.obs, "batch"
 )
-combined_adata.obsm["GATGAN_harmony"] = harmony_embeddings.Z_corr.T
+combined_adata.obsm["SpaDAGAT_harmony"] = harmony_embeddings.Z_corr.T
 ```
 
 ## Compute iLISI and cLISI
@@ -121,7 +121,7 @@ combined_adata.obsm["GATGAN_harmony"] = harmony_embeddings.Z_corr.T
 Compute iLISI for batch mixing and cLISI for cell-type fidelity, normalize both to 0–1, save the scores to CSV, and plot a boxplot.
 
 ```python
-x_lisi = combined_adata.obsm["GATGAN_harmony"]
+x_lisi = combined_adata.obsm["SpaDAGAT_harmony"]
 metadata = combined_adata.obs[["batch", "Ground Truth"]]
 
 iLISI_scores = harmonypy.compute_lisi(x_lisi, metadata, ["batch"])[:, 0]
@@ -134,12 +134,12 @@ normalized_cLISI = 1 - (cLISI_scores - 1) / (type_num - 1)
 
 df_lisi = pd.concat(
     [
-        pd.DataFrame({"method": "GAT-GAN", "type": "iLISI", "value": normalized_iLISI}),
-        pd.DataFrame({"method": "GAT-GAN", "type": "cLISI", "value": normalized_cLISI}),
+        pd.DataFrame({"method": "SpaDA-GAT", "type": "iLISI", "value": normalized_iLISI}),
+        pd.DataFrame({"method": "SpaDA-GAT", "type": "cLISI", "value": normalized_cLISI}),
     ],
     ignore_index=True,
 )
-df_lisi.to_csv(os.path.join(save_dir, "GATGAN_LISI_scores.csv"), index=False)
+df_lisi.to_csv(os.path.join(save_dir, "SpaDA-GAT_LISI_scores.csv"), index=False)
 
 plt.figure(figsize=(10, 6))
 sns.boxplot(x="type", y="value", data=df_lisi, palette="Set2")
@@ -149,7 +149,7 @@ plt.title("Normalized LISI Scores for GAT-GAN")
 plt.ylabel("Normalized Score")
 plt.xlabel("Metric")
 plt.tight_layout()
-plt.savefig(os.path.join(save_dir, "GATGAN_LISI_scores.png"), dpi=300)
+plt.savefig(os.path.join(save_dir, "SpaDA-GAT_LISI_scores.png"), dpi=300)
 plt.close()
 ```
 
@@ -158,7 +158,7 @@ plt.close()
 Compute UMAP on the corrected embeddings and save a two-panel figure colored by ground truth and by batch.
 
 ```python
-sc.pp.neighbors(combined_adata, use_rep="GATGAN_harmony", metric="cosine")
+sc.pp.neighbors(combined_adata, use_rep="SpaDA-GAT_harmony", metric="cosine")
 sc.tl.umap(combined_adata)
 
 sc.set_figure_params(figsize=(8, 6), dpi=300, fontsize=18, dpi_save=300)
@@ -180,7 +180,7 @@ for ax, color, title in zip(
         legend_fontsize=14,
     )
 plt.subplots_adjust(hspace=0.25, top=0.92)
-fig.suptitle("GAT-GAN + Harmony", fontsize=30, fontweight="bold", y=0.97)
-plt.savefig(os.path.join(save_dir, "GAT-GAN_combined_UMAP.png"), dpi=300, bbox_inches="tight")
+fig.suptitle("SpaDA-GAT + Harmony", fontsize=30, fontweight="bold", y=0.97)
+plt.savefig(os.path.join(save_dir, "SpaDA-GAT_combined_UMAP.png"), dpi=300, bbox_inches="tight")
 plt.close(fig)
 ```
