@@ -1,6 +1,6 @@
 # Tutorial 6: Spatial domain identification on Stereo-seq mouse olfactory bulb
 
-This tutorial applies GAT-GAN to a Stereo-seq section of the mouse olfactory bulb. The data is built from raw count and coordinate tables rather than an .h5ad file.
+This tutorial applies SpaDA-GAT to a Stereo-seq section of the mouse olfactory bulb. The data is built from raw count and coordinate tables rather than an .h5ad file.
 
 ## Dataset
 
@@ -22,9 +22,9 @@ import matplotlib.pyplot as plt
 import warnings
 warnings.filterwarnings("ignore")
 
-import GATGAN
+import SpaDAGAT
 
-base_dir = "results/Stereo/GAT-GAN"
+base_dir = "results/Stereo/SpaDA-GAT"
 overview_dir = os.path.join(base_dir, "overview")
 os.makedirs(overview_dir, exist_ok=True)
 
@@ -61,19 +61,19 @@ sc.pp.normalize_total(adata, target_sum=1e4)
 sc.pp.log1p(adata)
 ```
 
-## Train GAT-GAN
+## Train SpaDA-GAT
 
-Build the spatial neighbor graph, train GAT-GAN with data_type="Stereo", and cluster the spots with mclust.
+Build the spatial neighbor graph, train SpaDAGAT with data_type="Stereo", and cluster the spots with mclust.
 
 ```python
-GATGAN.Cal_Spatial_Net(adata, rad_cutoff=50)
+SpaDAGAT.Cal_Spatial_Net(adata, rad_cutoff=50)
 
-adata = GATGAN.train_GATGAN(
+adata = SpaDAGAT.train_SpaDAGAT(
     adata, is_gpca=False, alpha=0, hidden_dims=[512, 30],
     hidden_dims_dis=[512], n_clusters=7,
     cy_num=30, gloss_weight=1000, data_type="Stereo")
 
-    adata = GATGAN.mclust_R(adata, used_obsm="GATGAN", num_cluster=adata.uns["n_clusters"])
+    adata = SpaDAGAT.mclust_R(adata, used_obsm="SpaDAGAT", num_cluster=adata.uns["n_clusters"])
     adata.obs["mclust"] = adata.obs["mclust"].astype("category")
 ```
 
@@ -83,9 +83,9 @@ Plot the spatial map of the identified domains and save it to the output directo
 
 ```python
 plt.rcParams["figure.figsize"] = (3, 3)
-sc.pl.embedding(adata, basis="spatial", color="mclust", s=6, show=False, title="GAT-GAN")
+sc.pl.embedding(adata, basis="spatial", color="mclust", s=6, show=False, title="SpaDA-GAT")
 ax = plt.gca()
-ax.set_title("GAT-GAN", fontsize=16, pad=10)
+ax.set_title("SpaDA-GAT", fontsize=16, pad=10)
 for spine in ["top", "right", "left", "bottom"]:
     ax.spines[spine].set_visible(False)
 ax.set_xlabel("")
@@ -106,7 +106,7 @@ ax.legend(handles, labels,
           columnspacing=0.8,
           fontsize=14)
 
-plt.savefig(os.path.join(overview_dir, "GATGAN_Stereo-seq_MoB_clusters.png"),
+plt.savefig(os.path.join(overview_dir, "SpaDA-GAT_Stereo-seq_MoB_clusters.png"),
             dpi=300, bbox_inches="tight")
 plt.close()
 ```
