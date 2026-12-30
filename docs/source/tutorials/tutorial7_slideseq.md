@@ -1,6 +1,6 @@
 # Tutorial 7: Spatial domain identification on Slide-seqV2 mouse olfactory bulb
 
-This tutorial applies GAT-GAN to a Slide-seqV2 section of the mouse olfactory bulb.
+This tutorial applies SpaDA-GAT to a Slide-seqV2 section of the mouse olfactory bulb.
 
 ## Dataset
 
@@ -22,9 +22,9 @@ import matplotlib.pyplot as plt
 import warnings
 warnings.filterwarnings("ignore")
 
-import GATGAN
+import SpaDAGAT
 
-output_dir = os.path.join(".", "results", "Slide-seqV2_MOB", "GATGAN")
+output_dir = os.path.join(".", "results", "Slide-seqV2_MOB", "SpaDA-GAT")
 os.makedirs(output_dir, exist_ok=True)
 
 input_dir = "Data/Slide-seqV2_MOB"
@@ -58,21 +58,21 @@ sc.pp.normalize_total(adata, target_sum=1e4)
 sc.pp.log1p(adata)
 ```
 
-## Train GAT-GAN
+## Train SpaDA-GAT
 
-Build the spatial neighbor graph, train GAT-GAN with data_type="Slide-seq", and cluster the spots with mclust.
+Build the spatial neighbor graph, train SpaDAGAT with data_type="Slide-seq", and cluster the spots with mclust.
 
 ```python
-GATGAN.Cal_Spatial_Net(adata, rad_cutoff=50)
+SpaDAGAT.Cal_Spatial_Net(adata, rad_cutoff=50)
 
-adata = GATGAN.train_GATGAN(
+adata = SpaDAGAT.train_SpaDAGAT(
     adata, is_gpca=False, alpha=0, hidden_dims=[512, 30],
     hidden_dims_dis=[512], n_clusters=7,
     cy_num=30, gloss_weight=1000, data_type="Slide-seq")
 
-adata = GATGAN.mclust_R(adata, used_obsm="GATGAN", num_cluster=adata.uns["n_clusters"])
+adata = SpaDAGAT.mclust_R(adata, used_obsm="SpaDAGAT", num_cluster=adata.uns["n_clusters"])
 
-sc.pp.neighbors(adata, use_rep="GATGAN")
+sc.pp.neighbors(adata, use_rep="SpaDAGAT")
 sc.tl.umap(adata)
 ```
 
@@ -86,7 +86,7 @@ adata.obs["mclust"] = adata.obs["mclust"].astype("category")
 
 plt.rcParams["figure.figsize"] = (3, 3)
 sc.pl.embedding(adata, basis="spatial", color="mclust", s=6, show=False,
-                title="GAT-GAN (Slide-seqV2 MoB)")
+                title="SpaDA-GAT (Slide-seqV2 MoB)")
 ax = plt.gca()
 ax.title.set_fontsize(21)
 for spine in ["top", "right", "left", "bottom"]:
@@ -109,7 +109,7 @@ ax.legend(handles, labels,
           columnspacing=0.8,
           fontsize=18)
 
-plt.savefig(os.path.join(output_dir, "GATGAN_Slide-seqV2_MoB_clusters.png"),
+plt.savefig(os.path.join(output_dir, "SpaDA-GAT_Slide-seqV2_MoB_clusters.png"),
             dpi=300, bbox_inches="tight")
 plt.close()
 ```
