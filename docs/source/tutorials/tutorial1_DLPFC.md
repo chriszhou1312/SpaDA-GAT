@@ -88,7 +88,7 @@ n_clusters = 7
 
 SpaDAGAT.Cal_Spatial_Net(adata, rad_cutoff=150)
 
-trained_adata = GATGAN.train_SpaDAGAT(
+trained_adata = SpaDAGAT.train_SpaDAGAT(
     adata,
     alpha=0,
     hidden_dims=[dim2, dim1, 30],    # [470, 60, 30]
@@ -135,7 +135,7 @@ sc.tl.umap(clustered_adata)
 
 plt.rcParams["figure.figsize"] = (3, 3)
 sc.pl.umap(clustered_adata, color=["mclust", "Ground Truth"],
-           title=[f"GAT-GAN (ARI={ARI:.2f})", "Ground Truth"], show=False)
+           title=[f"SpaDA-GAT (ARI={ARI:.2f})", "Ground Truth"], show=False)
 plt.savefig(os.path.join(umap_dir, f"{section_id}.png"), bbox_inches="tight", dpi=300)
 plt.close()
 ```
