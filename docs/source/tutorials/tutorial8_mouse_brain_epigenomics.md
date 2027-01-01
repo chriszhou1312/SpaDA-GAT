@@ -87,7 +87,7 @@ os.makedirs(output_dir, exist_ok=True)
 
 SpaDAGAT.Cal_Spatial_Net(adata_lsi, k_cutoff=6, model="KNN")
 
-trained_adata = GATGAN.train_SpaDAGAT(
+trained_adata = SpaDAGAT.train_SpaDAGAT(
     adata_lsi,
     is_gpca=False,
     alpha=0,
