@@ -73,8 +73,8 @@ adata = SpaDAGAT.train_SpaDAGAT(
     hidden_dims_dis=[512], n_clusters=7,
     cy_num=30, gloss_weight=1000, data_type="Stereo")
 
-    adata = SpaDAGAT.mclust_R(adata, used_obsm="SpaDAGAT", num_cluster=adata.uns["n_clusters"])
-    adata.obs["mclust"] = adata.obs["mclust"].astype("category")
+adata = SpaDAGAT.mclust_R(adata, used_obsm="SpaDAGAT", num_cluster=adata.uns["n_clusters"])
+adata.obs["mclust"] = adata.obs["mclust"].astype("category")
 ```
 
 ## Visualize the results
