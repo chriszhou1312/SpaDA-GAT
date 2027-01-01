@@ -117,18 +117,22 @@ sc.pl.umap(clustered_adata, color=["mclust", "Ground Truth"],
 plt.savefig(os.path.join(umap_dir, f"{section_id}.png"), bbox_inches="tight", dpi=300)
 plt.close()
 
-for color in ["mclust", "Ground Truth"]:
-    SpaDAGAT.plot_map(
-        adata=clustered_adata,
-        save_path=spatial_dir,
-        data_name=section_id,
-        ARI=ARI,
+for color, title, tag in [
+    ("mclust", f"SpaDA-GAT (ARI={ARI:.4f})", "mclust"),
+    ("Ground Truth", "Ground Truth", "GroundTruth"),
+]:
+    sc.pl.spatial(
+        clustered_adata,
         color=color,
-        size=1.8,
+        title=title,
+        spot_size=1.8,
         legend_loc="on data",
         legend_fontsize="xx-small",
-        dpi=400,
+        show=False,
     )
+    plt.savefig(os.path.join(spatial_dir, f"{section_id}_{tag}.png"),
+                bbox_inches="tight", dpi=400)
+    plt.close()
 ```
 
 Save a PAGA plot of the predicted domains and the manual annotation.
