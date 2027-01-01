@@ -35,7 +35,7 @@ cd SpaDA-GAT
 pip install -r requirements.txt
 ```
 
-SpaDA-GAT imports tensorflow.compat.v1 and uses graph-mode placeholders and sessions. Disable eager execution before importing SpaDAGAT in your analysis script:
+SpaDA-GAT imports tensorflow.compat.v1. Disable eager execution before importing SpaDAGAT in your analysis script:
 
 ```python
 import tensorflow.compat.v1 as tf
