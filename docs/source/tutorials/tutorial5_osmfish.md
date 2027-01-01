@@ -13,6 +13,7 @@ Read the input file and place the spatial coordinates in adata.obsm["spatial"]. 
 ```python
 import argparse
 import os
+import matplotlib.pyplot as plt
 import warnings
 warnings.filterwarnings("ignore")
 
