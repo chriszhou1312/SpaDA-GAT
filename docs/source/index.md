@@ -7,7 +7,6 @@ SpaDA-GAT is designed for spatial domain identification, batch effect correction
 :caption: Documentation
 
 installation
-quickstart
 tutorials/tutorial1_DLPFC
 tutorials/tutorial2_parameter_selection
 tutorials/tutorial3_breast_cancer
