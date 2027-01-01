@@ -22,7 +22,7 @@ Data/
 
 ## Load and preprocess the data
 
-Set the R environment and disable eager execution before importing GAT-GAN. Adjust the R paths to your own installation.
+Set the R environment and disable eager execution before importing SpaDAGAT. Adjust the R paths to your own installation.
 
 ```python
 import os
@@ -65,7 +65,7 @@ adata.obs["Ground Truth"] = ann.loc[adata.obs_names, "fine_annot_type"]
 Create output directories for the figures.
 
 ```python
-base_dir = "results/cancer/GAT-GAN"
+base_dir = "results/cancer/SpaDA-GAT"
 umap_dir = os.path.join(base_dir, "UMAP")
 spatial_dir = os.path.join(base_dir, "spatial")
 paga_dir = os.path.join(base_dir, "PAGA")
