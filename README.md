@@ -29,4 +29,4 @@ You'll need to install the following packages in order to run the codes.
 git clone https://github.com/chriszhou1312/SpaDA-GAT.git
 cd SpaDA-GAT
 pip install -r requirements.txt
-
+```
