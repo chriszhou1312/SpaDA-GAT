@@ -9,7 +9,7 @@ SpaDA-GAT learns distribution‑aware low‑dimensional latent embeddings by com
 
 ## Getting started
 For the step-by-step tutorial, please refer to:
-https://gat-gan.readthedocs.io/en/latest/
+https://spadagat.readthedocs.io/en/latest/
 
 ## requirements
 You'll need to install the following packages in order to run the codes.
